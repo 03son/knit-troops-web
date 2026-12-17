@@ -121,17 +121,35 @@ const loading = setInterval(() => {
 
 const ready = sdk.initializeAsync().then((info) => info || {}, (e) => ({ err: why(e) }));
 
+// 로딩 끝 알림은 한 번. 보통은 고도가 다 뜬 뒤 게임이 부른다 (K.start)
+let started = false;
+function startOnce(cb) {
+  if (started) return cb && cb(true, "");
+  started = true;
+  clearInterval(loading);
+  sdk.setLoadingProgress(100);
+  sdk.startGameAsync().then(() => cb && cb(true, ""), (e) => { started = false; if (cb) cb(false, why(e)); });
+}
+// 원스토어는 30초 안에 startGameAsync 가 와야 한다 (등록 검사, 12/17 「startGameAsync 호출이 확인되지 않았습니다」).
+// 고도가 못 뜨거나(알림 창: WebGL 없음 등) 25초 넘게 걸리면 직접 알린다. 앱 로딩 화면에 갇히지 않고 고도 화면이 보인다
+ready.then((info) => {
+  if (info.err) return;
+  const t0 = Date.now();
+  const guard = setInterval(() => {
+    const notice = document.getElementById("status-notice");
+    const failed = !!notice && notice.style.display === "block";
+    if (started) clearInterval(guard);
+    else if (failed || Date.now() - t0 > 25000) { clearInterval(guard); startOnce(null); }
+  }, 250);
+});
+
 Object.assign(K, {
   // cb(err, safeAreaJson). err 가 "" 면 원스토어 앱 안
   init(cb) {
     ready.then((info) => cb(info.err ? String(info.err) : "", JSON.stringify(info.safeArea || {})));
   },
   // 로딩 끝. 앱이 로딩 화면을 걷고 게임을 보여 준다. cb(ok, why)
-  start(cb) {
-    clearInterval(loading);
-    sdk.setLoadingProgress(100);
-    sdk.startGameAsync().then(() => cb(true, ""), (e) => cb(false, why(e)));
-  },
+  start(cb) { startOnce(cb); },
   // pause(reason: background | ad | payment), resume()
   listen(onPause, onResume) {
     pauseCb = onPause;
