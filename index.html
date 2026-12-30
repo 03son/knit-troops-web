@@ -185,7 +185,7 @@ Object.assign(K, {
       const out = {};
       for (const p of list) {
         out[p.productId] = p.priceCurrencyCode === "KRW"
-          ? "₩" + Number(p.price).toLocaleString("ko-KR")
+          ? Number(p.price).toLocaleString("ko-KR") + "원" // 게임 글꼴(주아)에 ₩ 글자가 없다 (네모로 떴다, 12/30)
           : p.price + " " + p.priceCurrencyCode;
       }
       cb(JSON.stringify(out));
@@ -219,7 +219,7 @@ Object.assign(K, {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1297604,"index.wasm":16824607},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":1298436,"index.wasm":16824607},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
